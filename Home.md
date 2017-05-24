@@ -1,4 +1,4 @@
-#Kafka and Spark Streaming Tunning
+# Kafka and Spark Streaming Tunning
 These are my random observation from multiple articles, reading, thinking and experimenting with actual stuff.
 I am novice and don't claim to be expert, by any means if you come across this page and think that somethings are wrong, clarification needed - by all means please reach out!
 
@@ -25,8 +25,7 @@ Depending on your size of messages and complexity in processing set this interva
 ##Tips for setting numOfExecutors and Cores
 
 1. **noOfCores** - number of cores available is equivalent to number of task an executor can run.
-So we might think, more concurrent tasks for each executor will give better performance. But research shows that
-any application with more than 5 concurrent tasks, would lead to bad show. So stick this to 5.
+So we might think, more concurrent tasks for each executor will give better performance.  HDFS client has trouble with tons of concurrent threads. A rough guess is that at most five tasks per executor can achieve full write throughput, so it’s good to keep the number of cores per executor below that number. So stick this to 5.
 
 This number came from the ability of executor and not from how many cores a system has. So the number 5 stays same
 even if you have double(32) cores in the CPU.
@@ -35,6 +34,8 @@ even if you have double(32) cores in the CPU.
 
 max number of executors per node = (total available cores per node - total number of cores available per executor )
 If you are using 
+for a 16 core node,
+3 executors are max (5 can be max)
 Total executor = max executor * number of nodes in cluster
  - 1 executor is assigned to Yarn AM (application manager)
  - 1 executor is assigned kafka receiver (if you are not using direct approach)
@@ -51,6 +52,8 @@ Total available memory per executor(spark.executor.memory) = Total memory per no
 Overhead memory required by Yarn when requesting full memory. Calculated as following:
 overhead memory per executor = max(384, .07{spark.memory.fraction} * spark.executor.memory)
 total available memory per executor (spark.executor.memory) = spark.executor.memory - overhead memory per executor
+
+The memory available to each task is (spark.executor.memory * spark.shuffle.memoryFraction * spark.shuffle.safetyFraction)/spark.executor.cores. 
 
 ##Job Tuning Tips:
 
