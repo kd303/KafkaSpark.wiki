@@ -1,5 +1,6 @@
-# Kafka and Spark Streaming Tunning
-These are my random observation from multiple articles, reading, thinking and experimenting with actual stuff.
+# Kafka and Spark Streaming Tuning
+These are my random observation from multiple articles, reading, thinking and experimenting with actual stuff. Some things are shamelessly lifted from some articles - so if you want to do the same - please feel free.
+
 I am novice and don't claim to be expert, by any means if you come across this page and think that somethings are wrong, clarification needed - by all means please reach out!
 
 ## Kafka-Spark tuning parameters 
@@ -40,10 +41,16 @@ Total executor = max executor * number of nodes in cluster
  - 1 executor is assigned to Yarn AM (application manager)
  - 1 executor is assigned kafka receiver (if you are not using direct approach)
 
-Kafka perspective - 
+_Kafka perspective_ 
 number of possible parallel RDD partition can be processed in parallel = (number of topics * number of partition per topic)
 
-No of executors =~ number of partitions?
+_No of executors_ 
+
+Check number of task you have in executor, ideally number of parallel task is equivalent to number of cores. and number of partitions will decide number of task can be run in parallel.
+
+_Kafka perspective_
+Num of partitions = topic * number of partition 
+number of partitions can be equivalent to number of task and hence that number of cores available to the job.
 
 3. **Total memory for executors**
 
