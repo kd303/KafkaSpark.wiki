@@ -19,7 +19,40 @@ Depending on your size of messages and complexity in processing set this interva
  - with Yarn you need to provide total cores with _spark.executor.instances_ and disables dynamic allocation _(spark.dynamicAllocation.enabled )_
  - Parameters _num-executors_ and _executor-cores_ specifies total number of executor cores available to the job (num-executors * executor-cores)
 
-Job Tuning Tips:
+4.  spark.executor.heartbeatInterval 
+- due to high disk utilisation by Kafka, Spark, GC pauses a RPCTimeout exception occurs, increase the timeout to 10-20secs as workaround.(SPARK-14140)
+
+##Tips for setting numOfExecutors and Cores
+
+1. **noOfCores** - number of cores available is equivalent to number of task an executor can run.
+So we might think, more concurrent tasks for each executor will give better performance. But research shows that
+any application with more than 5 concurrent tasks, would lead to bad show. So stick this to 5.
+
+This number came from the ability of executor and not from how many cores a system has. So the number 5 stays same
+even if you have double(32) cores in the CPU.
+
+2. **No of executors**
+
+max number of executors per node = (total available cores per node - total number of cores available per executor )
+If you are using 
+Total executor = max executor * number of nodes in cluster
+ - 1 executor is assigned to Yarn AM (application manager)
+ - 1 executor is assigned kafka receiver (if you are not using direct approach)
+
+Kafka perspective - 
+number of possible parallel RDD partition can be processed in parallel = (number of topics * number of partition per topic)
+
+No of executors =~ number of partitions?
+
+3. **Total memory for executors**
+
+Total available memory per executor(spark.executor.memory) = Total memory per node / max executor per node
+
+Overhead memory required by Yarn when requesting full memory. Calculated as following:
+overhead memory per executor = max(384, .07{spark.memory.fraction} * spark.executor.memory)
+total available memory per executor (spark.executor.memory) = spark.executor.memory - overhead memory per executor
+
+##Job Tuning Tips:
 
 - look at Spark UI, look at the time taken for each stage
 - Time taken for completing each stage should be lower then blockInterval, so typically keep stagetime < 90% batchInterval to keep some room for processing issues 
