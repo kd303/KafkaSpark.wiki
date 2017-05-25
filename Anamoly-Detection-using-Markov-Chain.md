@@ -1,6 +1,6 @@
 **Reason for doing this**
 
-it is very interesting to know somethings as to how some things work and how technology can help doing things.
+it is very interesting to know to how some things work and how technology can help doing things.
 
 My references are:
 1. http://bhomass.blogspot.in/2014/12/a-real-time-streaming-implementation-of.html
